@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API URL Verification</title>
+</head>
+<body>
+    <h1>Frontend API Configuration Check</h1>
+    <div id="results"></div>
+    <script type="module">
+        const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+        const resultsDiv = document.getElementById('results');
+        
+        const info = {
+            'Frontend API Base URL': API_BASE_URL,
+            'Full Register URL': `${API_BASE_URL}/api/auth/register`,
+            'Frontend Origin': window.location.origin,
+            'Frontend Port': window.location.port || 'default',
+        };
+        
+        let html = '<h2>Configuration:</h2><ul>';
+        for (const [key, value] of Object.entries(info)) {
+            html += `<li><strong>${key}:</strong> ${value}</li>`;
+        }
+        html += '</ul>';
+        
+        // Test API Gateway
+        html += '<h2>Testing API Gateway:</h2>';
+        fetch(`${API_BASE_URL}/health`)
+            .then(res => res.json())
+            .then(data => {
+                html += `<p style="color: green;">✅ API Gateway is reachable: ${JSON.stringify(data)}</p>`;
+                resultsDiv.innerHTML = html;
+            })
+            .catch(err => {
+                html += `<p style="color: red;">❌ API Gateway not reachable: ${err.message}</p>`;
+                resultsDiv.innerHTML = html;
+            });
+        
+        resultsDiv.innerHTML = html;
+    </script>
+</body>
+</html>
+
